@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Verificação Mensal de Produtos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e57548;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 900px;
+            padding: 20px;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            height: 60px;
+        }
+
+        h1 {
+            color: #333333;
+            font-size: 18px;
+            text-align: right;
+            max-width: 200px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-item {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 10px;
+            background-color: #e5e5e5;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .file-name {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #e57548;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .verification-screen {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: #d32f2f;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .success-message {
+            color: #388e3c;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .back-button {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #e57548;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela Principal -->
+        <div id="main-screen">
+            <header>
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiWLqHPnBBssWxqrpUTjJ02MrY-EuouE_eBrTJq9cWEZf3hmlHJ2Khe3O5_n0Lu2SQaSFhqtnHP7jkskA2SlrDs_8rMx9DvlLQcKaKvFL2u64RWe2ubfVLSTeksB29Xo0x2ZBUja0oWhss/s1600/Normatel-logo.png" alt="Normatel Logo" class="logo">
+                <h1>Relatório de verificação mensal de produtos</h1>
+            </header>
+
+            <div class="filters">
+                <div class="filter-item">
+                    <label for="local">Local</label>
+                    <select id="local">
+                        <option value="">Selecione...</option>
+                        <!-- Opções D001 a D017 (exceto D004, D006) -->
+                        <option value="D001">D001</option>
+                        <option value="D002">D002</option>
+                        <option value="D003">D003</option>
+                        <option value="D005">D005</option>
+                        <option value="D007">D007</option>
+                        <option value="D008">D008</option>
+                        <option value="D009">D009</option>
+                        <option value="D010">D010</option>
+                        <option value="D011">D011</option>
+                        <option value="D012">D012</option>
+                        <option value="D013">D013</option>
+                        <option value="D014">D014</option>
+                        <option value="D015">D015</option>
+                        <option value="D016">D016</option>
+                        <option value="D017">D017</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="mes">Mês</label>
+                    <select id="mes">
+                        <option value="">Selecione...</option>
+                        <option value="Jan">Jan</option>
+                        <option value="Fev">Fev</option>
+                        <option value="Mar">Mar</option>
+                        <option value="Abr">Abr</option>
+                        <option value="Mai">Mai</option>
+                        <option value="Jun">Jun</option>
+                        <option value="Jul">Jul</option>
+                        <option value="Ago">Ago</option>
+                        <option value="Set">Set</option>
+                        <option value="Out">Out</option>
+                        <option value="Nov">Nov</option>
+                        <option value="Dez">Dez</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="ano">Ano</label>
+                    <select id="ano">
+                        <option value="">Selecione...</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                        <option value="2030">2030</option>
+                        <option value="2031">2031</option>
+                        <option value="2032">2032</option>
+                        <option value="2033">2033</option>
+                        <option value="2034">2034</option>
+                        <option value="2035">2035</option>
+                    </select>
+                </div>
+
+                <div class="filter-item">
+                    <label for="porcentagem">Porcentagem</label>
+                    <select id="porcentagem">
+                        <option value="">Selecione...</option>
+                        <!-- Opções de 1 a 100% -->
+                        <!-- JavaScript irá preencher estas opções -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="file-input">Base geral</label>
+                <div class="file-input-container">
+                    <label for="file-input" class="file-input-label">Escolher arquivo Excel</label>
+                    <input type="file" id="file-input" accept=".xlsx, .xls" style="display: none;">
+                    <div class="file-name" id="file-name">Nenhum arquivo escolhido</div>
+                </div>
+            </div>
+
+            <div class="error-message" id="error-message"></div>
+            <div class="success-message" id="success-message"></div>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Processando dados, aguarde...</p>
+            </div>
+
+            <div class="buttons">
+                <button id="verify-btn" class="btn-primary">Verificar relatório</button>
+                <button id="generate-btn" class="btn-primary">Gerar relatório</button>
+            </div>
+        </div>
+
+        <!-- Tela de Verificação -->
+        <div id="verification-screen" class="verification-screen">
+            <h2>Verificação de Itens por Local</h2>
+            <table id="verification-table">
+                <thead>
+                    <tr>
+                        <th>Local</th>
+                        <th>SKUs (Total)</th>
+                        <th>Porcentagem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Os dados serão preenchidos via JavaScript -->
+                </tbody>
+            </table>
+            
+            <div class="back-button">
+                <button id="back-btn" class="btn-secondary">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados em memória
+        let excelData = [];
+        let selectedFile = null;
+
+        // Preencher opções de porcentagem (1 a 100%)
+        const porcentagemSelect = document.getElementById('porcentagem');
+        for (let i = 1; i <= 100; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = `${i}%`;
+            porcentagemSelect.appendChild(option);
+        }
+
+        // Manipular seleção de arquivo
+        document.getElementById('file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('file-name').textContent = file.name;
+                selectedFile = file;
+                
+                // Ler o arquivo Excel
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        
+                        // Obter a primeira planilha
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        
+                        // Converter para JSON
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        
+                        // Extrair cabeçalhos e dados
+                        const headers = jsonData[0];
+                        const rows = jsonData.slice(1);
+                        
+                        // Mapear para objetos
+                        excelData = rows.map(row => {
+                            const obj = {};
+                            headers.forEach((header, i) => {
+                                obj[header] = row[i] !== undefined ? row[i] : '';
+                            });
+                            return obj;
+                        });
+                        
+                        showMessage('Arquivo carregado com sucesso!', 'success');
+                    } catch (error) {
+                        showMessage('Erro ao processar o arquivo. Certifique-se de que é um Excel válido.', 'error');
+                        console.error(error);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                document.getElementById('file-name').textContent = 'Nenhum arquivo escolhido';
+                selectedFile = null;
+                excelData = [];
+            }
+        });
+
+        // Botão de verificação
+        document.getElementById('verify-btn').addEventListener('click', function() {
+            if (!validateForm(true)) return;
+            
+            const local = document.getElementById('local').value;
+            const porcentagem = parseInt(document.getElementById('porcentagem').value);
+            
+            // Calcular totais por local
+            const locais = {};
+            excelData.forEach(item => {
+                const itemLocal = item.Local || '';
+                if (!locais[itemLocal]) {
+                    locais[itemLocal] = 0;
+                }
+                locais[itemLocal]++;
+            });
+            
+            // Preencher tabela de verificação
+            const tableBody = document.querySelector('#verification-table tbody');
+            tableBody.innerHTML = '';
+            
+            Object.keys(locais).sort().forEach(localKey => {
+                const total = locais[localKey];
+                const quantidade = Math.max(1, Math.round(total * porcentagem / 100));
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${localKey}</td>
+                    <td>${total}</td>
+                    <td>${quantidade}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Mostrar tela de verificação
+            document.getElementById('main-screen').style.display = 'none';
+            document.getElementById('verification-screen').style.display = 'block';
+        });
+
+        // Botão de gerar relatório
+        document.getElementById('generate-btn').addEventListener('click', function() {
+            if (!validateForm(false)) return;
+            
+            showLoading(true);
+            
+            // Usar setTimeout para permitir que a interface atualize o loading
+            setTimeout(() => {
+                try {
+                    const local = document.getElementById('local').value;
+                    const mes = document.getElementById('mes').value;
+                    const ano = document.getElementById('ano').value;
+                    const porcentagem = parseInt(document.getElementById('porcentagem').value);
+                    
+                    // Filtrar e processar dados
+                    const filteredData = filterAndProcessData(excelData, local, porcentagem);
+                    
+                    // Gerar relatório Excel
+                    generateReport(filteredData, local, mes, ano);
+                    
+                    showMessage('Relatório gerado com sucesso!', 'success');
+                } catch (error) {
+                    showMessage('Erro ao gerar relatório: ' + error.message, 'error');
+                    console.error(error);
+                } finally {
+                    showLoading(false);
+                }
+            }, 100);
+        });
+
+        // Botão de voltar
+        document.getElementById('back-btn').addEventListener('click', function() {
+            document.getElementById('main-screen').style.display = 'block';
+            document.getElementById('verification-screen').style.display = 'none';
+        });
+
+        // Função para validar formulário
+        function validateForm(isVerification) {
+            hideMessages();
+            
+            if (!selectedFile) {
+                showMessage('Por favor, selecione um arquivo Excel.', 'error');
+                return false;
+            }
+            
+            if (excelData.length === 0) {
+                showMessage('O arquivo selecionado não contém dados válidos.', 'error');
+                return false;
+            }
+            
+            if (!document.getElementById('local').value) {
+                showMessage('Por favor, selecione um local.', 'error');
+                return false;
+            }
+            
+            if (!isVerification && !document.getElementById('mes').value) {
+                showMessage('Por favor, selecione um mês.', 'error');
+                return false;
+            }
+            
+            if (!isVerification && !document.getElementById('ano').value) {
+                showMessage('Por favor, selecione um ano.', 'error');
+                return false;
+            }
+            
+            if (!document.getElementById('porcentagem').value) {
+                showMessage('Por favor, selecione uma porcentagem.', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Função para filtrar e processar dados
+        function filterAndProcessData(data, local, percentage) {
+            // 1. Filtrar pelo local selecionado
+            let filtered = data.filter(item => (item.Local || '') === local);
+            
+            if (filtered.length === 0) {
+                throw new Error('Nenhum item encontrado para o local selecionado.');
+            }
+            
+            // 2. Calcular quantidade de itens com base na porcentagem
+            const totalItems = filtered.length;
+            const targetCount = Math.max(1, Math.round(totalItems * percentage / 100));
+            
+            // 3. Aplicar critérios de filtragem
+            
+            // Inclusões obrigatórias primeiro
+            const specialItems = filtered.filter(item => {
+                const nomeFornecedor = (item['Nome fornecedor'] || '').toString().toUpperCase();
+                const um = (item.UM || '').toString().toUpperCase();
+                return (
+                    (nomeFornecedor.includes('COBRECOM') || 
+                     nomeFornecedor.includes('SIL FIOS E') || 
+                     nomeFornecedor.includes('CONDUSCABO')) &&
+                    um !== 'M'
+                );
+            });
+            
+            // Identificar produtos com lote para agrupamento
+            const itemsWithLot = filtered.filter(item => item.Lote && item.Lote.toString().trim() !== '');
+            const productsWithLot = [...new Set(itemsWithLot.map(item => item.Produto))];
+            
+            // Itens agrupados por lote
+            const groupedItems = [];
+            productsWithLot.forEach(product => {
+                const items = filtered.filter(item => item.Produto === product);
+                groupedItems.push(...items);
+            });
+            
+            // Itens restantes (não especiais e não agrupados)
+            const remainingItems = filtered.filter(item => 
+                !specialItems.includes(item) && 
+                !groupedItems.includes(item)
+            );
+            
+            // Aplicar exclusões aos itens restantes
+            const filteredRemaining = remainingItems.filter(item => {
+                const um = (item.UM || '').toString().toUpperCase();
+                const verificadoAnterior = (item['Verificado mês anterior?'] || '').toString();
+                const condicao = (item.Condição || '').toString();
+                const sistema = parseFloat(item.Sistema) || 0;
+                
+                // Excluir se UM for M ou ML
+                if (um === 'M' || um === 'ML') return false;
+                
+                // CORREÇÃO: Excluir se verificado mês anterior for "Sim" E condição NÃO for "Alto risco"
+                if (verificadoAnterior.toLowerCase() === 'sim' && condicao !== 'Alto risco') return false;
+                
+                // Para produtos com UM diferente de M2, incluir apenas se Sistema <= 150
+                if (um !== 'M2' && sistema > 150) return false;
+                
+                return true;
+            });
+            
+            // Combinar todos os itens (especiais, agrupados e filtrados)
+            let combinedItems = [...specialItems, ...groupedItems, ...filteredRemaining];
+            
+            // Remover duplicatas
+            combinedItems = removeDuplicates(combinedItems);
+            
+            // Classificar por categorias
+            const categorized = categorizeItems(combinedItems);
+            
+            // Distribuir igualmente entre categorias
+            const distributed = distributeItems(categorized, targetCount);
+            
+            // Ordenar por valor de estoque (maiores primeiro)
+            distributed.sort((a, b) => {
+                const vrA = parseFloat(a['Vr. estoque']) || 0;
+                const vrB = parseFloat(b['Vr. estoque']) || 0;
+                return vrB - vrA;
+            });
+            
+            return distributed;
+        }
+
+        // Função para remover duplicatas
+        function removeDuplicates(items) {
+            const seen = new Set();
+            return items.filter(item => {
+                const key = `${item.Local}|${item.Produto}|${item.Lote}|${item.Ean}`;
+                if (seen.has(key)) {
+                    return false;
+                }
+                seen.add(key);
+                return true;
+            });
+        }
+
+        // Função para categorizar itens
+        function categorizeItems(items) {
+            const categories = {
+                obsoleto: [],
+                altoRisco: [],
+                altaCobertura: [],
+                variados: []
+            };
+            
+            items.forEach(item => {
+                const sistema = parseFloat(item.Sistema) || 0;
+                const condicao = (item.Condição || '').toString();
+                const verificadoAnterior = (item['Verificado mês anterior?'] || '').toString();
+                
+                if (sistema <= 5) {
+                    categories.obsoleto.push(item);
+                } else if (condicao === 'Alto risco' || verificadoAnterior.toLowerCase() === 'sim') {
+                    categories.altoRisco.push(item);
+                } else if (condicao === 'Alta cobertura') {
+                    categories.altaCobertura.push(item);
+                } else {
+                    categories.variados.push(item);
+                }
+            });
+            
+            return categories;
+        }
+
+        // Função para distribuir itens entre categorias
+        function distributeItems(categories, targetCount) {
+            const { obsoleto, altoRisco, altaCobertura, variados } = categories;
+            const availableCategories = [];
+            
+            if (obsoleto.length > 0) availableCategories.push('obsoleto');
+            if (altoRisco.length > 0) availableCategories.push('altoRisco');
+            if (altaCobertura.length > 0) availableCategories.push('altaCobertura');
+            if (variados.length > 0) availableCategories.push('variados');
+            
+            if (availableCategories.length === 0) return [];
+            
+            const itemsPerCategory = Math.ceil(targetCount / availableCategories.length);
+            const result = [];
+            
+            availableCategories.forEach(category => {
+                const items = categories[category];
+                const count = Math.min(itemsPerCategory, items.length);
+                result.push(...items.slice(0, count));
+            });
+            
+            // Se ainda não atingiu a quantidade desejada, preencher com itens variados
+            if (result.length < targetCount && variados.length > 0) {
+                const remaining = targetCount - result.length;
+                const startIndex = Math.min(itemsPerCategory, variados.length);
+                result.push(...variados.slice(startIndex, startIndex + remaining));
+            }
+            
+            return result.slice(0, targetCount);
+        }
+
+        // Função para gerar relatório Excel
+        function generateReport(data, local, mes, ano) {
+            // Obter cabeçalhos do primeiro item (se existir)
+            const headers = data.length > 0 ? Object.keys(data[0]) : [];
+            
+            // Criar uma planilha
+            const ws = XLSX.utils.json_to_sheet(data, { header: headers });
+            
+            // Criar um workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+            
+            // Gerar nome do arquivo
+            const fileName = `${local} - ${mes} - ${ano}.xlsx`;
+            
+            // Salvar e fazer download
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // Funções auxiliares para mensagens
+        function showMessage(message, type) {
+            hideMessages();
+            const element = document.getElementById(`${type}-message`);
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+
+        function hideMessages() {
+            document.getElementById('error-message').style.display = 'none';
+            document.getElementById('success-message').style.display = 'none';
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
